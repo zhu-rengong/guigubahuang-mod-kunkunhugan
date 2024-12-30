@@ -1,0 +1,207 @@
+﻿using MelonLoader;
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+
+/// <summary>
+/// 当你手动修改了此命名空间，需要去模组编辑器修改对应的新命名空间，程序集也需要修改命名空间，否则DLL将加载失败！！！
+/// </summary>
+namespace MOD_OlBGDZ
+{
+    /// <summary>
+    /// 此类是模组的主类
+    /// </summary>
+    public class ModMain
+    {
+        private TimerCoroutine corUpdate;
+        private static HarmonyLib.Harmony harmony;
+
+        /// <summary>
+        /// MOD初始化，进入游戏时会调用此函数
+        /// </summary>
+        public void Init()
+        {
+            //使用了Harmony补丁功能的，需要手动启用补丁。
+            //启动当前程序集的所有补丁
+            if (harmony != null)
+            {
+                harmony.UnpatchSelf();
+                harmony = null;
+            }
+            if (harmony == null)
+            {
+                harmony = new HarmonyLib.Harmony("MOD_OlBGDZ");
+            }
+            harmony.PatchAll(Assembly.GetExecutingAssembly());
+
+            corUpdate = g.timer.Frame(new Action(OnUpdate), 1, true);
+
+            Il2CppOnIntoWorld = (Il2CppSystem.Action<ETypeData>)OnIntoWorld;
+            g.events.On(EGameType.IntoWorld, Il2CppOnIntoWorld);
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Event Manager listened on: {nameof(EGameType.IntoWorld)}");
+
+        }
+
+        public Il2CppSystem.Action<ETypeData> Il2CppOnIntoWorld;
+        public void OnIntoWorld(ETypeData eventData)
+        {
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Event Manager boardcast: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Start modifying");
+            ModifyTaskReawrd();
+            ModifySchoolTaskReward();
+            ModifyWorldBlockCost();
+            ModifyPropsDrop();
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modification completed");
+        }
+
+        /// <summary>
+        /// MOD销毁，回到主界面，会调用此函数并重新初始化MOD
+        /// </summary>
+        public void Destroy()
+        {
+            g.timer.Stop(corUpdate);
+            g.events.Off(EGameType.IntoWorld, Il2CppOnIntoWorld);
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
+
+            if (harmony != null)
+            {
+                harmony.UnpatchSelf();
+                harmony = null;
+            }
+        }
+
+        /// <summary>
+        /// 每帧调用的函数
+        /// </summary>
+        private void OnUpdate()
+        {
+
+        }
+
+        private void ModifyTaskReawrd()
+        {
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify task reward");
+
+            // 任务奖励*2.5: 灵石, 城主令, 声望, 战功
+            new Il2CppSystem.Collections.Generic.List<ConfTaskBaseItem>(
+                g.conf.taskBase.allConfList.Pointer).ForEach(
+                (Action<ConfTaskBaseItem>)((item) =>
+            {
+                if (item.rewardMoney > 0) { item.rewardMoney = Convert.ToInt32(Math.Ceiling(item.rewardMoney * 2.5)); }
+                if (item.rewardToken > 0) { item.rewardToken = Convert.ToInt32(Math.Ceiling(item.rewardToken * 2.5)); }
+                if (item.rewardReputation > 0) { item.rewardReputation = Convert.ToInt32(Math.Ceiling(item.rewardReputation * 2.5)); }
+                if (item.contribution > 0) { item.contribution = Convert.ToInt32(Math.Ceiling(item.contribution * 2.5)); }
+            }));
+        }
+
+        private void ModifySchoolTaskReward()
+        {
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify school task reward");
+
+            // 宗门任务奖励*2.5: 灵石, 宗门贡献, 声望, 宗门提升
+            new Il2CppSystem.Collections.Generic.List<ConfSchoolTaskTypeBaseItem>(
+                g.conf.schoolTaskTypeBase.allConfList.Pointer).ForEach(
+                (Action<ConfSchoolTaskTypeBaseItem>)((item) =>
+            {
+                if (item.money > 0) { item.money = Convert.ToInt32(Math.Ceiling(item.money * 2.5)); }
+                if (item.rewardContribution > 0) { item.rewardContribution = Convert.ToInt32(Math.Ceiling(item.rewardContribution * 2.5)); }
+                if (item.reputation > 0) { item.reputation = Convert.ToInt32(Math.Ceiling(item.reputation * 2.5)); }
+
+                var il2CppSchollAttr = item.schollAttr;
+                for (int i = 0; i < il2CppSchollAttr.Length; i++)
+                {
+                    var schollResourceParsedValue = double.Parse(il2CppSchollAttr[i][1], CultureInfo.InvariantCulture);
+                    if (schollResourceParsedValue > 0.0)
+                    {
+                        int schollResourceValueChanges = (int)(Math.Ceiling(schollResourceParsedValue * 2.5));
+                        il2CppSchollAttr[i][1] = Convert.ToString(schollResourceValueChanges, CultureInfo.InvariantCulture);
+                    }
+                }
+            }));
+        }
+
+        private void ModifyWorldBlockCost()
+        {
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify world block cost");
+
+            // 大地图修炼时间消耗*1/2.5
+            new Il2CppSystem.Collections.Generic.List<ConfWorldBlockGetExpItem>(
+                g.conf.worldBlockGetExp.allConfList.Pointer).ForEach(
+                (Action<ConfWorldBlockGetExpItem>)((item) =>
+            {
+                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+            }));
+
+            // 大地图采药时间消耗*1/2.5
+            new Il2CppSystem.Collections.Generic.List<ConfWorldBlockHerbItem>(
+                g.conf.worldBlockHerb.allConfList.Pointer).ForEach(
+                (Action<ConfWorldBlockHerbItem>)((item) =>
+            {
+                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+            }));
+
+            // 大地图采矿时间消耗*1/2.5
+            new Il2CppSystem.Collections.Generic.List<ConfWorldBlockMineItem>(
+                g.conf.worldBlockMine.allConfList.Pointer).ForEach(
+                (Action<ConfWorldBlockMineItem>)((item) =>
+            {
+                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+            }));
+
+            // 大地图采矿(鉴识类)时间消耗*1/2.5
+            new Il2CppSystem.Collections.Generic.List<ConfWorldBlockMineBookItem>(
+                g.conf.worldBlockMineBook.allConfList.Pointer).ForEach(
+                (Action<ConfWorldBlockMineBookItem>)((item) =>
+            {
+                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+            }));
+
+            // 大地图操作(采集药材\探索金石\风水勘测\灵气修炼)时间消耗*1/2.5
+            new Il2CppSystem.Collections.Generic.List<ConfWorldBlockOperationItem>(
+                g.conf.worldBlockOperation.allConfList.Pointer).ForEach(
+                (Action<ConfWorldBlockOperationItem>)((item) =>
+            {
+                if (item.cost > 0) { item.cost = Convert.ToInt32(Math.Ceiling(item.cost / 2.5)); }
+            }));
+        }
+
+        private void ModifyPropsDrop()
+        {
+            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify props drop");
+
+            HashSet<int> props = new HashSet<int>()
+            {
+                10001, // 灵石
+                10011, // 宗门贡献
+
+                5071015, 5071025, 5071035, 5071045, 5071055, 5071065, // 筑基(lv2)突破材料: 灵气碎片
+                5071075, 5071085, 5071095, 5071105, 5071115, 5071125, // 金丹(lv4)突破材料: 灵珠碎片
+                5071255, 5071265, // 元婴(lv6)突破材料: 天道之气碎片, 地道之气碎片
+                5071135, 5071145, 5071155, 5071165, 5071175, 5071185, // 悟道(lv8)突破材料: 灵斗气碎片
+                5071195, 5071205, 5071215, 5071225, 5071235, 5071245, // 登仙(lv10)突破材料: 灵斗珠碎片
+                5021413, 5021414, 5021415, // 炼气~筑基(lv1~2)功法修炼材料: 魂石
+                5021423, 5021424, 5021425, // 结晶~金丹(lv3~4)功法修炼材料: 魂晶
+                5021433, 5021434, 5021435, // 具灵~元婴(lv5~6)功法修炼材料: 魂玉
+                5021443, 5021444, 5021445, // 化神~悟道(lv7~8)功法修炼材料: 精魄之息
+                5021453, 5021454, 5021455, // 羽化~登仙(lv9~10)功法修炼材料: 圣灵之息
+                5021462, 5021463, 5021464, 5021465, 5021466, 5021472, 5021473, 5021474, 5021475, 5021476, // 炼气~登仙(lv1~10)功法参悟材料: 悟心砂, 炼神璃
+
+            };
+
+
+            new Il2CppSystem.Collections.Generic.List<ConfGameItemRewardItem>(
+                g.conf.gameItemReward.allConfList.Pointer).ForEach(
+                (Action<ConfGameItemRewardItem>)((item) =>
+            {
+                if (props.Contains(item.item))
+                {
+                    item.numMin *= 2.5f;
+                    item.numMax *= 2.5f;
+                }
+            }));
+        }
+    }
+}
