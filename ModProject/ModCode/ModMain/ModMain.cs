@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using UnityEngine;
 
 /// <summary>
@@ -18,6 +19,7 @@ namespace MOD_OlBGDZ
     {
         private TimerCoroutine corUpdate;
         private static HarmonyLib.Harmony harmony;
+        internal static Properties.Settings Settings => Properties.Settings.Default;
 
         /// <summary>
         /// MOD初始化，进入游戏时会调用此函数
@@ -41,20 +43,21 @@ namespace MOD_OlBGDZ
 
             Il2CppOnIntoWorld = (Il2CppSystem.Action<ETypeData>)OnIntoWorld;
             g.events.On(EGameType.IntoWorld, Il2CppOnIntoWorld);
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Event Manager listened on: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Event Manager listened on: {nameof(EGameType.IntoWorld)}");
 
         }
 
         public Il2CppSystem.Action<ETypeData> Il2CppOnIntoWorld;
         public void OnIntoWorld(ETypeData eventData)
         {
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Event Manager boardcast: {nameof(EGameType.IntoWorld)}");
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Start modifying");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Event Manager boardcast: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Start modifying");
             ModifyTaskReawrd();
             ModifySchoolTaskReward();
             ModifyWorldBlockCost();
             ModifyPropsDrop();
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modification completed");
+            ModifyFortuitousBuildingHerbalGardenDramaReward();
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modification completed");
         }
 
         /// <summary>
@@ -64,7 +67,7 @@ namespace MOD_OlBGDZ
         {
             g.timer.Stop(corUpdate);
             g.events.Off(EGameType.IntoWorld, Il2CppOnIntoWorld);
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
 
             if (harmony != null)
             {
@@ -83,7 +86,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyTaskReawrd()
         {
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify task reward");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify task reward");
 
             // 任务奖励*2.5: 灵石, 城主令, 声望, 战功
             new Il2CppSystem.Collections.Generic.List<ConfTaskBaseItem>(
@@ -99,7 +102,7 @@ namespace MOD_OlBGDZ
 
         private void ModifySchoolTaskReward()
         {
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify school task reward");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify school task reward");
 
             // 宗门任务奖励*2.5: 灵石, 宗门贡献, 声望, 宗门提升
             new Il2CppSystem.Collections.Generic.List<ConfSchoolTaskTypeBaseItem>(
@@ -125,7 +128,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyWorldBlockCost()
         {
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify world block cost");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify world block cost");
 
             // 大地图修炼时间消耗*1/2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockGetExpItem>(
@@ -170,7 +173,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyPropsDrop()
         {
-            MelonLogger.Msg($"[{nameof(MOD_OlBGDZ)}] Modify props drop");
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify props drop");
 
             HashSet<int> props = new HashSet<int>()
             {
@@ -203,5 +206,53 @@ namespace MOD_OlBGDZ
                 }
             }));
         }
+
+        private void ModifyFortuitousBuildingHerbalGardenDramaReward()
+        {
+            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify fortuitous building herbal garden drama reward");
+
+            HashSet<int> dramaOptions = new HashSet<int>()
+            {
+                6107211, 6107212, 6107213, 6107214, 6107215, // 对应剧情对话: 你在周围采集了一番，获得了一些药材。
+                6107221, 6107222, 6107223, 6107224, 6107225, // 对应剧情对话: 你在周围采集了一番，获得了大量的药材。
+                6107241, 6107242, 6107243, 6107244, 6107245, // 对应剧情对话: 你战胜了妖兽，在药园中采集了一番，获得了大量的药材。
+            };
+
+            new Il2CppSystem.Collections.Generic.List<ConfDramaOptionsItem>(
+              g.conf.dramaOptions.allConfList.Pointer).ForEach(
+              (Action<ConfDramaOptionsItem>)((item) =>
+            {
+                if (dramaOptions.Contains(item.id))
+                {
+                    string previousDramaFunctionStringRepresentation = item.function;
+                    string[] dramaFunctionList = item.function.Split('|');
+                    for (int i = 0; i < dramaFunctionList.Length; i++)
+                    {
+                        string dramaFunction = dramaFunctionList[i];
+                        (string, ITuple) dramaFunctionParsed = default;
+                        switch (dramaFunction.Split('_').First())
+                        {
+                            case "rewardCount":
+                                if (ToolBox.TryParseDramaFunction(dramaFunction, out (string, ValueTuple<int, int> Arguments) dramaFunction_rewardCount))
+                                {
+                                    dramaFunction_rewardCount.Arguments.Item2 = (int)Math.Ceiling(dramaFunction_rewardCount.Arguments.Item2 * 8.5);
+                                    dramaFunctionParsed = dramaFunction_rewardCount;
+                                }
+                                break;
+                            default:
+                                break;
+                        }
+                        if (dramaFunctionParsed != default)
+                        {
+                            dramaFunctionList[i] = ToolBox.StringizeDramaFunction(dramaFunctionParsed);
+                        }
+                    }
+                    item.function = string.Join("|", dramaFunctionList);
+                }
+
+            }));
+        }
+
+       
     }
 }

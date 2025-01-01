@@ -22,5 +22,14 @@ namespace MOD_OlBGDZ.Properties {
                 return defaultInstance;
             }
         }
+        
+        [global::System.Configuration.ApplicationScopedSettingAttribute()]
+        [global::System.Diagnostics.DebuggerNonUserCodeAttribute()]
+        [global::System.Configuration.DefaultSettingValueAttribute("坤坤护肝")]
+        public string ModName {
+            get {
+                return ((string)(this["ModName"]));
+            }
+        }
     }
 }

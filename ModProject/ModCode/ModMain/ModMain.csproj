@@ -39,6 +39,7 @@
       <DesignTimeSharedInput>True</DesignTimeSharedInput>
       <DependentUpon>Settings.settings</DependentUpon>
     </Compile>
+    <Compile Include="ToolBox.cs" />
   </ItemGroup>
   <ItemGroup>
     <Reference Include="0Harmony">
@@ -651,10 +652,6 @@
     </Reference>
     <Reference Include="UnityEngine.XRModule">
       <HintPath>dll\UnityEngine.XRModule.dll</HintPath>
-      <Private>False</Private>
-    </Reference>
-    <Reference Include="ValueTupleBridge">
-      <HintPath>E:\Program Files (x86)\Steam\steamapps\common\鬼谷八荒\MelonLoader\Managed\ValueTupleBridge.dll</HintPath>
       <Private>False</Private>
     </Reference>
     <Reference Include="WindowsBase" />
