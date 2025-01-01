@@ -235,7 +235,7 @@ namespace MOD_OlBGDZ
                             case "rewardCount":
                                 if (ToolBox.TryParseDramaFunction(dramaFunction, out (string, ValueTuple<int, int> Arguments) dramaFunction_rewardCount))
                                 {
-                                    dramaFunction_rewardCount.Arguments.Item2 = (int)Math.Ceiling(dramaFunction_rewardCount.Arguments.Item2 * 8.5);
+                                    dramaFunction_rewardCount.Arguments.Item2 = (int)Math.Ceiling(dramaFunction_rewardCount.Arguments.Item2 * 2.5);
                                     dramaFunctionParsed = dramaFunction_rewardCount;
                                 }
                                 break;
