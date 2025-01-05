@@ -60,6 +60,7 @@ namespace MOD_OlBGDZ
             ModifyRoleDiscoveryExperienceGain();
             ModifyRoleBattleExchangeTaoFirmnessGain();
             ModifyRoleCultivateTogetherFriendlinessGain();
+            ModifyBattleSkillGrowExperience();
             MelonLogger.Msg($"[{Settings.ModName}] Modification completed");
         }
 
@@ -302,6 +303,35 @@ namespace MOD_OlBGDZ
 
             // 双修冷却时间(月)÷2.5
             g.conf.roleTrains.GetItem(5).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(5).value / 2.5);
+        }
+
+        private void ModifyBattleSkillGrowExperience()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify battle skill grow experience");
+
+            foreach (var id in new List<int>()
+            {
+                5277,
+                5278,
+                5279,
+                5280,
+                5281,
+                5282,
+                5283
+            })
+            {
+                var item = g.conf.battleSkillValue.GetItem(id);
+                item.value1 = ToolBox.ToRawString(double.Parse(item.value1, CultureInfo.InvariantCulture) * 2.5);
+                item.value2 = ToolBox.ToRawString(double.Parse(item.value2, CultureInfo.InvariantCulture) * 2.5);
+                item.value3 = ToolBox.ToRawString(double.Parse(item.value3, CultureInfo.InvariantCulture) * 2.5);
+                item.value4 = ToolBox.ToRawString(double.Parse(item.value4, CultureInfo.InvariantCulture) * 2.5);
+                item.value5 = ToolBox.ToRawString(double.Parse(item.value5, CultureInfo.InvariantCulture) * 2.5);
+                item.value6 = ToolBox.ToRawString(double.Parse(item.value6, CultureInfo.InvariantCulture) * 2.5);
+                item.value7 = ToolBox.ToRawString(double.Parse(item.value7, CultureInfo.InvariantCulture) * 2.5);
+                item.value8 = ToolBox.ToRawString(double.Parse(item.value8, CultureInfo.InvariantCulture) * 2.5);
+                item.value9 = ToolBox.ToRawString(double.Parse(item.value9, CultureInfo.InvariantCulture) * 2.5);
+                item.value10 = ToolBox.ToRawString(double.Parse(item.value10, CultureInfo.InvariantCulture) * 2.5);
+            }
         }
     }
 }
