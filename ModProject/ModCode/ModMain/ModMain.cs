@@ -259,18 +259,23 @@ namespace MOD_OlBGDZ
             MelonLogger.Msg($"[{Settings.ModName}] Modify role discovery experience gain");
 
             // 切磋\双修\论道的心得提升×2.5
-            g.conf.roleDrill.GetItem(13).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(13).value * 2.5); // victoryThinkMin
-            g.conf.roleDrill.GetItem(14).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(14).value * 2.5); // victoryThinkMax
-            g.conf.roleDrill.GetItem(15).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(15).value * 2.5); // failThinkMin
-            g.conf.roleDrill.GetItem(16).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(16).value * 2.5); // failThinkMax
 
-            g.conf.roleTrains.GetItem(8).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(8).value * 2.5); // victoryThinkMin
-            g.conf.roleTrains.GetItem(9).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(9).value * 2.5); // victoryThinkMax
+            g.conf.roleDrill.GetItem(13).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(13).value * 2.5); // 玩家切磋胜利时获得的心得倍数百分比最小值
+            g.conf.roleDrill.GetItem(14).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(14).value * 2.5); // 玩家切磋胜利时获得的心得倍数百分比最大值
+            g.conf.roleDrill.GetItem(15).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(15).value * 2.5); // 玩家切磋失败时获得的心得倍数百分比最小值
+            g.conf.roleDrill.GetItem(16).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(16).value * 2.5); // 玩家切磋失败时获得的心得倍数百分比最大值
 
-            g.conf.roleDiscovery.GetItem(45).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(45).value, CultureInfo.InvariantCulture) * 2.5));
-            g.conf.roleDiscovery.GetItem(46).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(46).value, CultureInfo.InvariantCulture) * 2.5));
-            g.conf.roleDiscovery.GetItem(47).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(47).value, CultureInfo.InvariantCulture) * 2.5));
-            g.conf.roleDiscovery.GetItem(48).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(48).value, CultureInfo.InvariantCulture) * 2.5));
+            g.conf.roleTrains.GetItem(8).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(8).value * 2.5); // 玩家双修获得的心得倍数百分比最小值
+            g.conf.roleTrains.GetItem(9).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(9).value * 2.5); // 玩家双修获得的心得倍数百分比最大值
+
+            g.conf.roleDiscovery.GetItem(45).value = ToolBox.ToRawString(
+                (int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(45).value, CultureInfo.InvariantCulture) * 2.5)); // 正确选项增加的心得百分比
+            g.conf.roleDiscovery.GetItem(46).value = ToolBox.ToRawString(
+                (int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(46).value, CultureInfo.InvariantCulture) * 2.5)); // 错误选项增加的心得百分比
+            g.conf.roleDiscovery.GetItem(47).value = ToolBox.ToRawString(
+                (int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(47).value, CultureInfo.InvariantCulture) * 2.5)); // 中立选项增加的心得百分比
+            g.conf.roleDiscovery.GetItem(48).value = ToolBox.ToRawString(
+                (int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(48).value, CultureInfo.InvariantCulture) * 2.5)); // 上限倍数
         }
     }
 }
