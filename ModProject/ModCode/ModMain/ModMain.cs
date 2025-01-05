@@ -43,21 +43,22 @@ namespace MOD_OlBGDZ
 
             Il2CppOnIntoWorld = (Il2CppSystem.Action<ETypeData>)OnIntoWorld;
             g.events.On(EGameType.IntoWorld, Il2CppOnIntoWorld);
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Event Manager listened on: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{Settings.ModName}] Event Manager listened on: {nameof(EGameType.IntoWorld)}");
 
         }
 
         public Il2CppSystem.Action<ETypeData> Il2CppOnIntoWorld;
         public void OnIntoWorld(ETypeData eventData)
         {
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Event Manager boardcast: {nameof(EGameType.IntoWorld)}");
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Start modifying");
+            MelonLogger.Msg($"[{Settings.ModName}] Event Manager boardcast: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{Settings.ModName}] Start modifying");
             ModifyTaskReawrd();
             ModifySchoolTaskReward();
             ModifyWorldBlockCost();
             ModifyPropsDrop();
             ModifyFortuitousBuildingHerbalGardenDramaReward();
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modification completed");
+            ModifyRoleDiscoveryExperienceGain();
+            MelonLogger.Msg($"[{Settings.ModName}] Modification completed");
         }
 
         /// <summary>
@@ -67,7 +68,7 @@ namespace MOD_OlBGDZ
         {
             g.timer.Stop(corUpdate);
             g.events.Off(EGameType.IntoWorld, Il2CppOnIntoWorld);
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg($"[{Settings.ModName}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
 
             if (harmony != null)
             {
@@ -86,7 +87,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyTaskReawrd()
         {
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify task reward");
+            MelonLogger.Msg($"[{Settings.ModName}] Modify task reward");
 
             // 任务奖励*2.5: 灵石, 城主令, 声望, 战功
             new Il2CppSystem.Collections.Generic.List<ConfTaskBaseItem>(
@@ -102,7 +103,7 @@ namespace MOD_OlBGDZ
 
         private void ModifySchoolTaskReward()
         {
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify school task reward");
+            MelonLogger.Msg($"[{Settings.ModName}] Modify school task reward");
 
             // 宗门任务奖励*2.5: 灵石, 宗门贡献, 声望, 宗门提升
             new Il2CppSystem.Collections.Generic.List<ConfSchoolTaskTypeBaseItem>(
@@ -113,14 +114,14 @@ namespace MOD_OlBGDZ
                 if (item.rewardContribution > 0) { item.rewardContribution = Convert.ToInt32(Math.Ceiling(item.rewardContribution * 2.5)); }
                 if (item.reputation > 0) { item.reputation = Convert.ToInt32(Math.Ceiling(item.reputation * 2.5)); }
 
-                var il2CppSchollAttr = item.schollAttr;
-                for (int i = 0; i < il2CppSchollAttr.Length; i++)
+                var il2CppSchoolAttr = item.schollAttr;
+                for (int i = 0; i < il2CppSchoolAttr.Length; i++)
                 {
-                    var schollResourceParsedValue = double.Parse(il2CppSchollAttr[i][1], CultureInfo.InvariantCulture);
+                    var schollResourceParsedValue = double.Parse(il2CppSchoolAttr[i][1], CultureInfo.InvariantCulture);
                     if (schollResourceParsedValue > 0.0)
                     {
-                        int schollResourceValueChanges = (int)(Math.Ceiling(schollResourceParsedValue * 2.5));
-                        il2CppSchollAttr[i][1] = Convert.ToString(schollResourceValueChanges, CultureInfo.InvariantCulture);
+                        int schoolResourceValueChanged = (int)(Math.Ceiling(schollResourceParsedValue * 2.5));
+                        il2CppSchoolAttr[i][1] = Convert.ToString(schoolResourceValueChanged, CultureInfo.InvariantCulture);
                     }
                 }
             }));
@@ -128,7 +129,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyWorldBlockCost()
         {
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify world block cost");
+            MelonLogger.Msg($"[{Settings.ModName}] Modify world block cost");
 
             // 大地图修炼时间消耗*1/2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockGetExpItem>(
@@ -173,7 +174,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyPropsDrop()
         {
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify props drop");
+            MelonLogger.Msg($"[{Settings.ModName}] Modify props drop");
 
             HashSet<int> props = new HashSet<int>()
             {
@@ -209,7 +210,7 @@ namespace MOD_OlBGDZ
 
         private void ModifyFortuitousBuildingHerbalGardenDramaReward()
         {
-            MelonLogger.Msg($"[{nameof(Settings.ModName)}] Modify fortuitous building herbal garden drama reward");
+            MelonLogger.Msg($"[{Settings.ModName}] Modify fortuitous building herbal garden drama reward");
 
             HashSet<int> dramaOptions = new HashSet<int>()
             {
@@ -253,6 +254,23 @@ namespace MOD_OlBGDZ
             }));
         }
 
-       
+        private void ModifyRoleDiscoveryExperienceGain()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify role discovery experience gain");
+
+            // 切磋\双修\论道的心得提升×2.5
+            g.conf.roleDrill.GetItem(13).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(13).value * 2.5); // victoryThinkMin
+            g.conf.roleDrill.GetItem(14).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(14).value * 2.5); // victoryThinkMax
+            g.conf.roleDrill.GetItem(15).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(15).value * 2.5); // failThinkMin
+            g.conf.roleDrill.GetItem(16).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(16).value * 2.5); // failThinkMax
+
+            g.conf.roleTrains.GetItem(8).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(8).value * 2.5); // victoryThinkMin
+            g.conf.roleTrains.GetItem(9).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(9).value * 2.5); // victoryThinkMax
+
+            g.conf.roleDiscovery.GetItem(45).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(45).value, CultureInfo.InvariantCulture) * 2.5));
+            g.conf.roleDiscovery.GetItem(46).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(46).value, CultureInfo.InvariantCulture) * 2.5));
+            g.conf.roleDiscovery.GetItem(47).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(47).value, CultureInfo.InvariantCulture) * 2.5));
+            g.conf.roleDiscovery.GetItem(48).value = ToolBox.ToRawString((int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(48).value, CultureInfo.InvariantCulture) * 2.5));
+        }
     }
 }
