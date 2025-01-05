@@ -58,6 +58,8 @@ namespace MOD_OlBGDZ
             ModifyPropsDrop();
             ModifyFortuitousBuildingHerbalGardenDramaReward();
             ModifyRoleDiscoveryExperienceGain();
+            ModifyRoleBattleExchangeTaoFirmnessGain();
+            ModifyRoleCultivateTogetherFriendlinessGain();
             MelonLogger.Msg($"[{Settings.ModName}] Modification completed");
         }
 
@@ -89,15 +91,15 @@ namespace MOD_OlBGDZ
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify task reward");
 
-            // 任务奖励*2.5: 灵石, 城主令, 声望, 战功
+            // 任务奖励×2.5: 灵石, 城主令, 声望, 战功
             new Il2CppSystem.Collections.Generic.List<ConfTaskBaseItem>(
                 g.conf.taskBase.allConfList.Pointer).ForEach(
                 (Action<ConfTaskBaseItem>)((item) =>
             {
-                if (item.rewardMoney > 0) { item.rewardMoney = Convert.ToInt32(Math.Ceiling(item.rewardMoney * 2.5)); }
-                if (item.rewardToken > 0) { item.rewardToken = Convert.ToInt32(Math.Ceiling(item.rewardToken * 2.5)); }
-                if (item.rewardReputation > 0) { item.rewardReputation = Convert.ToInt32(Math.Ceiling(item.rewardReputation * 2.5)); }
-                if (item.contribution > 0) { item.contribution = Convert.ToInt32(Math.Ceiling(item.contribution * 2.5)); }
+                if (item.rewardMoney > 0) { item.rewardMoney = (int)Math.Ceiling(item.rewardMoney * 2.5); }
+                if (item.rewardToken > 0) { item.rewardToken = (int)Math.Ceiling(item.rewardToken * 2.5); }
+                if (item.rewardReputation > 0) { item.rewardReputation = (int)Math.Ceiling(item.rewardReputation * 2.5); }
+                if (item.contribution > 0) { item.contribution = (int)Math.Ceiling(item.contribution * 2.5); }
             }));
         }
 
@@ -105,14 +107,14 @@ namespace MOD_OlBGDZ
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify school task reward");
 
-            // 宗门任务奖励*2.5: 灵石, 宗门贡献, 声望, 宗门提升
+            // 宗门任务奖励×2.5: 灵石, 宗门贡献, 声望, 宗门提升
             new Il2CppSystem.Collections.Generic.List<ConfSchoolTaskTypeBaseItem>(
                 g.conf.schoolTaskTypeBase.allConfList.Pointer).ForEach(
                 (Action<ConfSchoolTaskTypeBaseItem>)((item) =>
             {
-                if (item.money > 0) { item.money = Convert.ToInt32(Math.Ceiling(item.money * 2.5)); }
-                if (item.rewardContribution > 0) { item.rewardContribution = Convert.ToInt32(Math.Ceiling(item.rewardContribution * 2.5)); }
-                if (item.reputation > 0) { item.reputation = Convert.ToInt32(Math.Ceiling(item.reputation * 2.5)); }
+                if (item.money > 0) { item.money = (int)Math.Ceiling(item.money * 2.5); }
+                if (item.rewardContribution > 0) { item.rewardContribution = (int)Math.Ceiling(item.rewardContribution * 2.5); }
+                if (item.reputation > 0) { item.reputation = (int)Math.Ceiling(item.reputation * 2.5); }
 
                 var il2CppSchoolAttr = item.schollAttr;
                 for (int i = 0; i < il2CppSchoolAttr.Length; i++)
@@ -120,8 +122,8 @@ namespace MOD_OlBGDZ
                     var schollResourceParsedValue = double.Parse(il2CppSchoolAttr[i][1], CultureInfo.InvariantCulture);
                     if (schollResourceParsedValue > 0.0)
                     {
-                        int schoolResourceValueChanged = (int)(Math.Ceiling(schollResourceParsedValue * 2.5));
-                        il2CppSchoolAttr[i][1] = Convert.ToString(schoolResourceValueChanged, CultureInfo.InvariantCulture);
+                        int schoolResourceValueChanged = (int)Math.Ceiling(schollResourceParsedValue * 2.5);
+                        il2CppSchoolAttr[i][1] = ToolBox.ToRawString(schoolResourceValueChanged);
                     }
                 }
             }));
@@ -131,44 +133,44 @@ namespace MOD_OlBGDZ
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify world block cost");
 
-            // 大地图修炼时间消耗*1/2.5
+            // 大地图修炼时间消耗÷2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockGetExpItem>(
                 g.conf.worldBlockGetExp.allConfList.Pointer).ForEach(
                 (Action<ConfWorldBlockGetExpItem>)((item) =>
             {
-                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+                if (item.costDay > 0) { item.costDay = (int)Math.Ceiling(item.costDay / 2.5); }
             }));
 
-            // 大地图采药时间消耗*1/2.5
+            // 大地图采药时间消耗÷2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockHerbItem>(
                 g.conf.worldBlockHerb.allConfList.Pointer).ForEach(
                 (Action<ConfWorldBlockHerbItem>)((item) =>
             {
-                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+                if (item.costDay > 0) { item.costDay = (int)Math.Ceiling(item.costDay / 2.5); }
             }));
 
-            // 大地图采矿时间消耗*1/2.5
+            // 大地图采矿时间消耗÷2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockMineItem>(
                 g.conf.worldBlockMine.allConfList.Pointer).ForEach(
                 (Action<ConfWorldBlockMineItem>)((item) =>
             {
-                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+                if (item.costDay > 0) { item.costDay = (int)Math.Ceiling(item.costDay / 2.5); }
             }));
 
-            // 大地图采矿(鉴识类)时间消耗*1/2.5
+            // 大地图采矿(鉴识类)时间消耗÷2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockMineBookItem>(
                 g.conf.worldBlockMineBook.allConfList.Pointer).ForEach(
                 (Action<ConfWorldBlockMineBookItem>)((item) =>
             {
-                if (item.costDay > 0) { item.costDay = Convert.ToInt32(Math.Ceiling(item.costDay / 2.5)); }
+                if (item.costDay > 0) { item.costDay = (int)Math.Ceiling(item.costDay / 2.5); }
             }));
 
-            // 大地图操作(采集药材\探索金石\风水勘测\灵气修炼)时间消耗*1/2.5
+            // 大地图操作(采集药材\探索金石\风水勘测\灵气修炼)时间消耗÷2.5
             new Il2CppSystem.Collections.Generic.List<ConfWorldBlockOperationItem>(
                 g.conf.worldBlockOperation.allConfList.Pointer).ForEach(
                 (Action<ConfWorldBlockOperationItem>)((item) =>
             {
-                if (item.cost > 0) { item.cost = Convert.ToInt32(Math.Ceiling(item.cost / 2.5)); }
+                if (item.cost > 0) { item.cost = (int)Math.Ceiling(item.cost / 2.5); }
             }));
         }
 
@@ -236,7 +238,7 @@ namespace MOD_OlBGDZ
                             case "rewardCount":
                                 if (ToolBox.TryParseDramaFunction(dramaFunction, out (string, ValueTuple<int, int> Arguments) dramaFunction_rewardCount))
                                 {
-                                    dramaFunction_rewardCount.Arguments.Item2 = (int)Math.Ceiling(dramaFunction_rewardCount.Arguments.Item2 * 2.5);
+                                    dramaFunction_rewardCount.Arguments.Item2 = (int)Math.Ceiling(dramaFunction_rewardCount.Arguments.Item2 * 2.5 * 2.5);
                                     dramaFunctionParsed = dramaFunction_rewardCount;
                                 }
                                 break;
@@ -276,6 +278,30 @@ namespace MOD_OlBGDZ
                 (int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(47).value, CultureInfo.InvariantCulture) * 2.5)); // 中立选项增加的心得百分比
             g.conf.roleDiscovery.GetItem(48).value = ToolBox.ToRawString(
                 (int)Math.Ceiling(double.Parse(g.conf.roleDiscovery.GetItem(48).value, CultureInfo.InvariantCulture) * 2.5)); // 上限倍数
+        }
+
+        private void ModifyRoleBattleExchangeTaoFirmnessGain()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify role battle exchange tao firmness gain");
+
+            // 切磋的道心坚定度提升×2.5
+            g.conf.roleDrill.GetItem(17).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(17).value * 2.5); // 增加的道心坚定度最小值
+            g.conf.roleDrill.GetItem(18).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(18).value * 2.5); // 增加的道心坚定度最大值
+        }
+
+        private void ModifyRoleCultivateTogetherFriendlinessGain()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify role cultivate together friendliness gain");
+
+            // 双修的亲密度提升×2.5
+            g.conf.roleTrains.GetItem(2).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(2).value * 2.5); // 亲密度提升的随机最小值
+            g.conf.roleTrains.GetItem(3).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(3).value * 2.5); // 亲密度提升的随机最大值
+
+            // 双修需要消耗的天数÷2.5
+            g.conf.roleTrains.GetItem(4).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(4).value / 2.5);
+
+            // 双修冷却时间(月)÷2.5
+            g.conf.roleTrains.GetItem(5).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(5).value / 2.5);
         }
     }
 }
