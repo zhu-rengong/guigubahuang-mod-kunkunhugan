@@ -61,6 +61,8 @@ namespace MOD_OlBGDZ
             ModifyRoleBattleExchangeTaoFirmnessGain();
             ModifyRoleCultivateTogetherFriendlinessGain();
             ModifyBattleSkillGrowExperience();
+            ModifyBattleSkillPrefixTracebackPoint();
+            ModifyBattleSkillLearn();
             MelonLogger.Msg($"[{Settings.ModName}] Modification completed");
         }
 
@@ -88,11 +90,13 @@ namespace MOD_OlBGDZ
 
         }
 
+        /// <summary>
+        /// 任务奖励×2.5: 灵石, 城主令, 声望, 战功
+        /// </summary>
         private void ModifyTaskReawrd()
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify task reward");
 
-            // 任务奖励×2.5: 灵石, 城主令, 声望, 战功
             new Il2CppSystem.Collections.Generic.List<ConfTaskBaseItem>(
                 g.conf.taskBase.allConfList.Pointer).ForEach(
                 (Action<ConfTaskBaseItem>)((item) =>
@@ -104,11 +108,13 @@ namespace MOD_OlBGDZ
             }));
         }
 
+        /// <summary>
+        /// 宗门任务奖励×2.5: 灵石, 宗门贡献, 声望, 宗门提升
+        /// </summary>
         private void ModifySchoolTaskReward()
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify school task reward");
 
-            // 宗门任务奖励×2.5: 灵石, 宗门贡献, 声望, 宗门提升
             new Il2CppSystem.Collections.Generic.List<ConfSchoolTaskTypeBaseItem>(
                 g.conf.schoolTaskTypeBase.allConfList.Pointer).ForEach(
                 (Action<ConfSchoolTaskTypeBaseItem>)((item) =>
@@ -175,6 +181,9 @@ namespace MOD_OlBGDZ
             }));
         }
 
+        /// <summary>
+        /// 物品掉落×2.5
+        /// </summary>
         private void ModifyPropsDrop()
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify props drop");
@@ -211,6 +220,9 @@ namespace MOD_OlBGDZ
             }));
         }
 
+        /// <summary>
+        /// 奇遇建筑药园奖励×6.25(＝2.5×2.5)
+        /// </summary>
         private void ModifyFortuitousBuildingHerbalGardenDramaReward()
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify fortuitous building herbal garden drama reward");
@@ -257,11 +269,12 @@ namespace MOD_OlBGDZ
             }));
         }
 
+        /// <summary>
+        /// 切磋\双修\论道的心得提升×2.5
+        /// </summary>
         private void ModifyRoleDiscoveryExperienceGain()
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify role discovery experience gain");
-
-            // 切磋\双修\论道的心得提升×2.5
 
             g.conf.roleDrill.GetItem(13).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(13).value * 2.5); // 玩家切磋胜利时获得的心得倍数百分比最小值
             g.conf.roleDrill.GetItem(14).value = (int)Math.Ceiling(g.conf.roleDrill.GetItem(14).value * 2.5); // 玩家切磋胜利时获得的心得倍数百分比最大值
@@ -305,6 +318,9 @@ namespace MOD_OlBGDZ
             g.conf.roleTrains.GetItem(5).value = (int)Math.Ceiling(g.conf.roleTrains.GetItem(5).value / 2.5);
         }
 
+        /// <summary>
+        /// 功法施放获得的经验×2.5
+        /// </summary>
         private void ModifyBattleSkillGrowExperience()
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify battle skill grow experience");
@@ -332,6 +348,70 @@ namespace MOD_OlBGDZ
                 item.value9 = ToolBox.ToRawString(double.Parse(item.value9, CultureInfo.InvariantCulture) * 2.5);
                 item.value10 = ToolBox.ToRawString(double.Parse(item.value10, CultureInfo.InvariantCulture) * 2.5);
             }
+        }
+
+        /// <summary>
+        /// 功法参悟的回溯点消耗减少2.5×技能境界
+        /// </summary>
+        private void ModifyBattleSkillPrefixTracebackPoint()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify battle skill prefix traceback point");
+
+            new Il2CppSystem.Collections.Generic.List<ConfBattleSkillFlashCostItem>(
+              g.conf.battleSkillFlashCost.allConfList.Pointer).ForEach(
+              (Action<ConfBattleSkillFlashCostItem>)((item) =>
+            {
+                if (item.flashCost > 0)
+                {
+                    int reduceMeditateRecallPoint = (int)Math.Ceiling(item.grade * 2.5);
+                    item.flashCost = Math.Max(1, item.flashCost - reduceMeditateRecallPoint);
+                }
+            }));
+        }
+
+
+        /// <summary>
+        /// 学习秘籍
+        /// </summary>
+        private void ModifyBattleSkillLearn()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify battle skill learn");
+
+            new Il2CppSystem.Collections.Generic.List<ConfBattleSkillLearnItem>(
+                g.conf.battleSkillLearn.allConfList.Pointer).ForEach(
+                (Action<ConfBattleSkillLearnItem>)((item) =>
+            {
+                switch (item.key)
+                {
+                    // 冥思时间÷2.5
+                    case "timeBas":
+                    case "timeAdd":
+                        item.value = (int)Math.Ceiling(item.value / 2.5);
+                        break;
+                    // 冥思球[悟]收集经验×2.5
+                    case "expTimes1":
+                    case "expTimes2":
+                    case "expTimes3":
+                    case "expTimes4":
+                    case "expTimes5":
+                    case "expTimes6":
+                    case "expTimes7":
+                    case "expTimes8":
+                    case "expTimes9":
+                    case "expTimes10":
+                        item.value = (int)Math.Ceiling(item.value * 2.5);
+                        break;
+                    // 冥思球转化为[悟]\[魔]的时间÷2.5
+                    case "turnMin":
+                    case "turnMax":
+                        item.value = (int)Math.Ceiling(item.value / 2.5);
+                        break;
+                    default:
+                        break;
+                }
+            }));
+
+
         }
     }
 }
