@@ -383,27 +383,18 @@ namespace MOD_OlBGDZ
             {
                 switch (item.key)
                 {
-                    // 冥思时间÷2.5
-                    case "timeBas":
-                    case "timeAdd":
+                    // 冥思学习时间÷2.5
+                    case nameof(ConfBattleSkillLearn.timeBas):
+                    case nameof(ConfBattleSkillLearn.timeAdd):
                         item.value = (int)Math.Ceiling(item.value / 2.5);
                         break;
-                    // 冥思球[悟]收集经验×2.5
-                    case "expTimes1":
-                    case "expTimes2":
-                    case "expTimes3":
-                    case "expTimes4":
-                    case "expTimes5":
-                    case "expTimes6":
-                    case "expTimes7":
-                    case "expTimes8":
-                    case "expTimes9":
-                    case "expTimes10":
+                    // 冥思球外溢数量×2.5
+                    case nameof(ConfBattleSkillLearn.paraA):
                         item.value = (int)Math.Ceiling(item.value * 2.5);
                         break;
                     // 冥思球转化为[悟]\[魔]的时间÷2.5
-                    case "turnMin":
-                    case "turnMax":
+                    case nameof(ConfBattleSkillLearn.turnMin):
+                    case nameof(ConfBattleSkillLearn.turnMax):
                         item.value = (int)Math.Ceiling(item.value / 2.5);
                         break;
                     default:
