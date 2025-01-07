@@ -21,6 +21,9 @@ namespace MOD_OlBGDZ
         private static HarmonyLib.Harmony harmony;
         internal static Properties.Settings Settings => Properties.Settings.Default;
 
+        public Il2CppSystem.Action<ETypeData> Il2CppOnIntoWorld;
+        public Il2CppSystem.Action<ETypeData> Il2CppOnBattleStart;
+
         /// <summary>
         /// MOD初始化，进入游戏时会调用此函数
         /// </summary>
@@ -45,12 +48,15 @@ namespace MOD_OlBGDZ
             g.events.On(EGameType.IntoWorld, Il2CppOnIntoWorld);
             MelonLogger.Msg($"[{Settings.ModName}] Event Manager listened on: {nameof(EGameType.IntoWorld)}");
 
+            Il2CppOnBattleStart = (Il2CppSystem.Action<ETypeData>)OnBattleStart;
+            g.events.On(EBattleType.BattleStart, Il2CppOnBattleStart);
+            MelonLogger.Msg($"[{Settings.ModName}] Event Manager listened on: {nameof(EBattleType.BattleStart)}");
+
         }
 
-        public Il2CppSystem.Action<ETypeData> Il2CppOnIntoWorld;
         public void OnIntoWorld(ETypeData eventData)
         {
-            MelonLogger.Msg($"[{Settings.ModName}] Event Manager boardcast: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg(ConsoleColor.Blue, $"[{Settings.ModName}] Event Manager broadcast: {nameof(EGameType.IntoWorld)}");
             MelonLogger.Msg($"[{Settings.ModName}] Start modifying");
             ModifyTaskReawrd();
             ModifySchoolTaskReward();
@@ -66,14 +72,26 @@ namespace MOD_OlBGDZ
             MelonLogger.Msg($"[{Settings.ModName}] Modification completed");
         }
 
+        public void OnBattleStart(ETypeData eventData)
+        {
+            MelonLogger.Msg(ConsoleColor.Blue, $"[{Settings.ModName}] Event Manager broadcast: {nameof(EBattleType.BattleStart)}");
+            MelonLogger.Msg($"[{Settings.ModName}] Start modifying");
+            ModifyPropsPickDistance();
+            MelonLogger.Msg($"[{Settings.ModName}] Modification completed");
+        }
+
         /// <summary>
         /// MOD销毁，回到主界面，会调用此函数并重新初始化MOD
         /// </summary>
         public void Destroy()
         {
             g.timer.Stop(corUpdate);
+
             g.events.Off(EGameType.IntoWorld, Il2CppOnIntoWorld);
-            MelonLogger.Msg($"[{Settings.ModName}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
+            MelonLogger.Msg(ConsoleColor.Blue, $"[{Settings.ModName}] Event Manager listened off: {nameof(EGameType.IntoWorld)}");
+
+            g.events.Off(EBattleType.BattleStart, Il2CppOnBattleStart);
+            MelonLogger.Msg(ConsoleColor.Blue, $"[{Settings.ModName}] Event Manager listened off: {nameof(EBattleType.BattleStart)}");
 
             if (harmony != null)
             {
@@ -369,7 +387,6 @@ namespace MOD_OlBGDZ
             }));
         }
 
-
         /// <summary>
         /// 学习秘籍
         /// </summary>
@@ -397,12 +414,38 @@ namespace MOD_OlBGDZ
                     case nameof(ConfBattleSkillLearn.turnMax):
                         item.value = (int)Math.Ceiling(item.value / 2.5);
                         break;
+                    // 冥思球[悟]经验＋10×2.5%
+                    case nameof(ConfBattleSkillLearn.expTimes1):
+                    case nameof(ConfBattleSkillLearn.expTimes2):
+                    case nameof(ConfBattleSkillLearn.expTimes3):
+                    case nameof(ConfBattleSkillLearn.expTimes4):
+                    case nameof(ConfBattleSkillLearn.expTimes5):
+                    case nameof(ConfBattleSkillLearn.expTimes6):
+                    case nameof(ConfBattleSkillLearn.expTimes7):
+                    case nameof(ConfBattleSkillLearn.expTimes8):
+                    case nameof(ConfBattleSkillLearn.expTimes9):
+                    case nameof(ConfBattleSkillLearn.expTimes10):
+                        item.value = (int)Math.Ceiling(item.value * 1.25);
+                        break;
+                    // 冥思球移动快慢降低10×2.5%
+                    case nameof(ConfBattleSkillLearn.speedMin):
+                    case nameof(ConfBattleSkillLearn.speedMax):
+                        item.value = (int)Math.Ceiling(item.value * 0.75);
+                        break;
                     default:
                         break;
                 }
             }));
+        }
 
+        /// <summary>
+        /// 物品拾取距离×2.5
+        /// </summary>
+        private void ModifyPropsPickDistance()
+        {
+            MelonLogger.Msg($"[{Settings.ModName}] Modify props pick distance");
 
+            SceneType.battle.battleMap.playerUnitCtrl.dropDis.baseValue += 250;
         }
     }
 }
