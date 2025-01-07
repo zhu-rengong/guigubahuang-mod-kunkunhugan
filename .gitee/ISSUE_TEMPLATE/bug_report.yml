@@ -1,0 +1,22 @@
+name: Bug报告
+body:
+  - type: checkboxes
+    attributes:
+      label: "声明"
+      options:
+        - label: "我已经检查了该Bug没有被报告过。"
+          required: false
+        - label: "我已经检查了没有使用任何无关Mod。"
+          required: false
+        - label: "我已经检查了该问题发生在最新版本。"
+          required: false
+  - type: textarea
+    attributes:
+      label: 发生了什么？
+    validations:
+      required: true
+  - type: textarea
+    attributes:
+      label: 复现步骤
+    validations:
+      required: false
