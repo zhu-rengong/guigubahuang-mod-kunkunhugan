@@ -206,7 +206,7 @@ namespace MOD_OlBGDZ
         {
             MelonLogger.Msg($"[{Settings.ModName}] Modify props drop");
 
-            HashSet<int> props = new HashSet<int>()
+            HashSet<int> byPropsId = new HashSet<int>()
             {
                 10001, // 灵石
                 10011, // 宗门贡献
@@ -225,12 +225,21 @@ namespace MOD_OlBGDZ
                 5021734, 5021744, 5021754, 5021764, // 化神~登仙(lv7~10)神魂修炼材料: 炼魂玉
             };
 
+            HashSet<int> byGroupId = new HashSet<int>()
+            {
+                3104511, // 碧云洞天药材: 极寒鱼尾草, 荨苎麻, 千叶露, 山参
+            };
 
             new Il2CppSystem.Collections.Generic.List<ConfGameItemRewardItem>(
                 g.conf.gameItemReward.allConfList.Pointer).ForEach(
                 (Action<ConfGameItemRewardItem>)((item) =>
             {
-                if (props.Contains(item.item))
+                if (byPropsId.Contains(item.item))
+                {
+                    item.numMin *= 2.5f;
+                    item.numMax *= 2.5f;
+                }
+                else if(byGroupId.Contains(item.rewardID))
                 {
                     item.numMin *= 2.5f;
                     item.numMax *= 2.5f;
